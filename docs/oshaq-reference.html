@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSHAQ — гриль на огне</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, гостеприимный, немного торжественный — как хозяин у двери
+   IDEA: гость сам заходит в ресторан: улица, дверь, зал, огонь, подача, блюдо — на каждой остановке табличка с нужным
+   PICTURE: вертикальный полёт камеры из 473 кадров; на ноуте он стоит панелью справа на размытом фоне самого кадра
+   COLOUR and TYPE: копоть #0e0b09, тёплый белый, угли #ff7a2f, латунь #c9a46a; Playfair Display + Manrope
+   LAYOUT: липкая сцена с карточками остановок, затем меню, банкеты, бронь в WhatsApp, контакты */
+:root{color-scheme:dark;--bg:#0e0b09;--ink:#f4ece1;--mute:#b3a796;--ember:#ff7a2f;--brass:#c9a46a;--card:#17120f;--line:rgba(244,236,225,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:rgba(23,18,15,.72);color:var(--ink);font:700 15px Manrope,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.hot{background:var(--ember);border-color:var(--ember);color:#1a0d05}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+nav{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,14px);background:linear-gradient(rgba(14,11,9,.85),rgba(14,11,9,0))}
+.brand{font-family:"Playfair Display",serif;font-size:22px;letter-spacing:.14em}
+.brand small{display:block;font:500 10px Manrope,sans-serif;letter-spacing:.24em;color:var(--brass);margin-top:-2px}
+nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+
+#fly{position:relative;height:820vh}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#bgc{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.shade{position:absolute;inset:0;background:radial-gradient(90% 70% at 70% 50%,transparent,rgba(14,11,9,.65))}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fade{position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(rgba(14,11,9,0),rgba(14,11,9,.78) 45%,rgba(14,11,9,.95));pointer-events:none}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,190,120,.9),rgba(255,122,47,0) 70%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+
+.stops{position:absolute;top:64px;left:0;right:0;z-index:5;display:flex;gap:6px;justify-content:center;padding:0 12px;flex-wrap:wrap}
+.stops button{all:unset;cursor:pointer;font:500 12px Manrope,sans-serif;color:var(--mute);padding:8px 10px;border-radius:999px;transition:color .25s,background .25s}
+.stops button.on{color:#1a0d05;background:var(--brass)}
+
+.card{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:calc(28px + env(safe-area-inset-bottom));max-width:520px;visibility:hidden;will-change:transform,opacity}
+.eyebrow{display:inline-block;font:700 12px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ember);margin-bottom:12px}
+.card h2{font-size:clamp(34px,8.5vw,60px)}
+.card.hero h2{font-size:clamp(52px,15vw,104px);letter-spacing:.06em}
+.card p{color:#e3d8c8;font-size:16.5px;margin:12px 0 0;max-width:40ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.facts li{font-size:13.5px;font-weight:500;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(23,18,15,.6);white-space:nowrap}
+.price{font-family:"Playfair Display",serif;font-size:34px;color:var(--brass);margin-top:10px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--brass),var(--ember));transform:scaleX(0);transform-origin:left}
+.hint{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;color:var(--mute);letter-spacing:.1em;transition:opacity .4s}
+
+.loader{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--bg);transition:opacity .7s,visibility .7s}
+.loader .brand{font-size:40px}
+.loader .ln{width:min(260px,60vw);height:2px;background:rgba(255,255,255,.1)}
+.loader .ln i{display:block;height:100%;width:0;background:var(--ember);transition:width .2s}
+.loader.done{opacity:0;visibility:hidden}
+
+@media (min-width:900px){
+  #cv{left:auto;right:6vw;top:50%;transform:translateY(-50%);height:min(92vh,980px);width:calc(min(92vh,980px)*9/16);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .fade{inset:0 auto 0 0;width:60%;height:auto;background:linear-gradient(90deg,rgba(14,11,9,.92),rgba(14,11,9,.55) 70%,rgba(14,11,9,0))}
+  .card{left:6vw;right:auto;bottom:auto;top:50%;margin-top:-170px;max-width:min(560px,44vw)}
+  .stops{top:auto;bottom:28px;left:6vw;right:auto;justify-content:flex-start;padding:0}
+  .hint{left:6vw;transform:none;bottom:72px}
+}
+
+.band{padding:clamp(48px,7vw,100px) max(5vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:clamp(34px,5vw,58px)}
+.sub{color:var(--mute);font-size:17px;max-width:60ch;margin:14px 0 0}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:28px 0 8px;padding-bottom:6px;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;flex:none;padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:14.5px;min-height:24px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#1a0d05;border-color:var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.dish{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.dish.noimg{grid-template-columns:minmax(0,1fr)}
+.dish img{width:92px;height:92px;object-fit:cover;border-radius:12px;display:block}
+.dish h3{font:700 16.5px Manrope,sans-serif}
+.dish p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.dish .pr{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;color:var(--mute)}
+.dish .pr b{color:var(--brass);font-size:16px;white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.split img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;display:block}
+.ticks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.ticks li{padding-left:28px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:2px;background:var(--ember)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px;max-width:620px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.err{grid-column:1/-1;color:var(--ember);min-height:1.4em;font-size:14px;margin:0}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:28px}
+.info div{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.info b{display:block;font-family:"Playfair Display",serif;font-size:22px;margin-top:4px}
+.info span{color:var(--mute);font-size:14px}
+.pitch{border-top:1px solid var(--line);text-align:left}
+.pitch .lead{max-width:22ch}
+footer{color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+@media (max-width:700px){.split{grid-template-columns:1fr}form{grid-template-columns:1fr}.split img{aspect-ratio:4/3}}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="brand">OSHAQ</div><div class="ln"><i id="lb"></i></div></div>
+
+<nav>
+  <div class="brand">OSHAQ<small>ГРИЛЬ НА ОГНЕ</small></div>
+  <a class="btn hot" href="#book">Забронировать</a>
+</nav>
+
+<section id="fly" aria-label="Прогулка по ресторану">
+  <div class="stage">
+    <canvas id="bgc" width="18" height="32" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <canvas id="cv" aria-label="Камера проходит с улицы через дверь в зал, к огню и к блюду"></canvas>
+    <div class="flash" id="flash"></div>
+    <div class="fade"></div>
+
+    <div class="stops" id="stops"></div>
+
+    <div class="card hero" data-a="-40" data-b="68">
+      <span class="eyebrow">Гриль на живом огне</span>
+      <h2>OSHAQ</h2>
+      <p>Мясо, огонь и дастархан под куполом шанырака. Листай вниз — и заходи внутрь.</p>
+      <ul class="facts"><li>Ежедневно 12:00–00:00</li><li>ул. Примерная, 1</li></ul>
+    </div>
+    <div class="card" data-a="82" data-b="168">
+      <span class="eyebrow">Вход</span>
+      <h2>С мороза — сразу в тепло</h2>
+      <p>Встретим у двери, возьмём пальто и проводим к столу, который вы выбрали заранее.</p>
+      <ul class="facts"><li>Бронь за 2 минуты</li><li>Гардероб</li><li>Детские стульчики</li></ul>
+      <div class="row"><a class="btn hot" href="#book">Выбрать стол</a></div>
+    </div>
+    <div class="card" data-a="182" data-b="272">
+      <span class="eyebrow">Зал</span>
+      <h2>Под куполом шанырака</h2>
+      <p>Главный зал с камином и отдельная зона для банкетов. Свадьбы, юбилеи и деловые ужины.</p>
+      <ul class="facts"><li>80 гостей</li><li>Банкеты до 40</li><li>Живая музыка по пятницам</li></ul>
+    </div>
+    <div class="card" data-a="288" data-b="368">
+      <span class="eyebrow">Кухня</span>
+      <h2>Только живой огонь</h2>
+      <p>Готовим на углях саксаула и карагача, без газа. Отсюда тот самый дымный вкус.</p>
+      <ul class="facts"><li>Открытая кухня</li><li>Мангал 2 метра</li></ul>
+    </div>
+    <div class="card" data-a="382" data-b="452">
+      <span class="eyebrow">Подача</span>
+      <h2>Нарезаем при вас</h2>
+      <p>Стейки доводим до нужной прожарки и подаём на раскалённом чугуне, чтобы мясо не остывало.</p>
+    </div>
+    <div class="card" data-a="464" data-b="99999">
+      <span class="eyebrow">Фирменное блюдо</span>
+      <h2>Каре ягнёнка на углях</h2>
+      <p>Молодой ягнёнок, маринад из курта и степных трав. 450 г.</p>
+      <div class="price">6 900 ₸</div>
+      <div class="row"><a class="btn hot" href="#book">Забронировать</a><a class="btn" href="#menu">Всё меню</a></div>
+    </div>
+
+    <div class="hint" id="hint">ЛИСТАЙ ВНИЗ ↓</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section class="band" id="menu">
+  <div class="wrap">
+    <h2 class="lead">Меню</h2>
+    <p class="sub">Всё, что жарится, — на углях. Цены и блюда в этом демо — пример.</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="menu" id="menuList" role="tabpanel"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <img src="p/f175.webp" alt="Зал ресторана под деревянным куполом, свечи на столах" loading="lazy">
+    <div>
+      <span class="eyebrow">Банкеты и события</span>
+      <h2 class="lead">Праздник, который запомнят</h2>
+      <p class="sub">Закроем зал под вашу дату, соберём меню под бюджет и встретим гостей у огня.</p>
+      <ul class="ticks">
+        <li>Зона до 40 гостей, весь зал — до 80</li>
+        <li>Свой ведущий и музыка по договорённости</li>
+        <li>Банкетное меню от 15 000 ₸ на гостя</li>
+      </ul>
+      <div class="row"><a class="btn hot" href="#book">Обсудить банкет</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="book">
+  <div class="wrap">
+    <span class="eyebrow">Бронь</span>
+    <h2 class="lead">Забронировать стол</h2>
+    <p class="sub">Заполните форму — откроется WhatsApp с готовым сообщением. Администратор подтвердит бронь.</p>
+    <form id="form" novalidate>
+      <label>Имя<input id="fName" autocomplete="name" placeholder="Айгерим"></label>
+      <label>Телефон<input id="fPhone" type="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></label>
+      <label>Дата<input id="fDate" type="date"></label>
+      <label>Время<select id="fTime"></select></label>
+      <label>Гостей<select id="fGuests"></select></label>
+      <label>Зона<select id="fZone"><option>Главный зал</option><option>У камина</option><option>Банкетная зона</option></select></label>
+      <label class="full">Комментарий<textarea id="fNote" placeholder="День рождения, нужен детский стульчик…"></textarea></label>
+      <p class="err" id="err" role="status"></p>
+      <div class="full" style="grid-column:1/-1"><button class="btn hot" type="submit">Отправить в WhatsApp</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="contacts">
+  <div class="wrap">
+    <h2 class="lead">Как нас найти</h2>
+    <div class="info">
+      <div><span>Адрес</span><b>ул. Примерная, 1</b><a class="btn" style="margin-top:14px" href="https://2gis.kz" target="_blank" rel="noopener">Открыть в 2ГИС</a></div>
+      <div><span>Часы работы</span><b>12:00 – 00:00</b><span>Кухня до 23:00</span></div>
+      <div><span>Телефон</span><b>+7 700 000 00 00</b><span>Номер для примера</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band pitch">
+  <div class="wrap">
+    <span class="eyebrow">Для владельцев</span>
+    <h2 class="lead">Такой сайт можно сделать для вашего заведения</h2>
+    <p class="sub">Снимем ваш зал и блюда, сделаем такой же «проход» по ресторану, меню с ценами и бронь в WhatsApp. Работает на телефоне, открывается по ссылке из Instagram и 2ГИС.</p>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Демо-сайт. Название OSHAQ, адрес, телефон, цены и меню — пример. Видео создано с помощью ИИ.</div></footer>
+
+<script>
+{
+const N = 468, PER = 4, S = Math.ceil(N / PER), HOLD = 0.9;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d', { alpha: false });
+const bgc = document.getElementById('bgc'), bctx = bgc.getContext('2d');
+const fly = document.getElementById('fly'), flash = document.getElementById('flash');
+const bar = document.getElementById('bar'), hint = document.getElementById('hint');
+const loader = document.getElementById('loader'), lb = document.getElementById('lb');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* stops */
+const STOPS = [['Улица', 20], ['Вход', 125], ['Зал', 225], ['Огонь', 325], ['Подача', 415], ['Блюдо', 467]];
+const stopsEl = document.getElementById('stops');
+stopsEl.innerHTML = STOPS.map(([n]) => `<button type="button">${n}</button>`).join('');
+const stopBtns = [...stopsEl.children];
+const scrollToFrame = f => {
+  const p = Math.min(1, f / (N - 1) * HOLD + (f >= N - 1 ? 0.06 : 0));
+  scrollTo({ top: fly.offsetTop + p * (fly.offsetHeight - innerHeight), behavior: 'smooth' });
+};
+stopBtns.forEach((b, i) => b.addEventListener('click', () => scrollToFrame(STOPS[i][1])));
+
+const cards = [...document.querySelectorAll('.card')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, last: '' }));
+
+/* load: compressed blobs for everything, decode only near the camera */
+const blobs = new Array(S), bmps = new Map(), busy = new Set();
+const order = [];
+for (let st = 8; st >= 1; st >>= 1) for (let i = 0; i < S; i += st) if (!order.includes(i)) order.push(i);
+let qi = 0, got = 0, started = false, cur = 0, dir = 1;
+async function fetchNext() {
+  while (qi < order.length) {
+    const i = order[qi++];
+    try { blobs[i] = await (await fetch(`s/${String(i + 1).padStart(3, '0')}.webp`)).blob(); } catch (e) { blobs[i] = null; }
+    got++;
+    lb.style.width = Math.min(100, got / 16 * 100) + '%';
+    if (got >= 16 && !started) start();
+    pump();
+  }
+}
+for (let k = 0; k < 5; k++) fetchNext();
+
+function pump() {
+  const c = Math.floor(Math.min(N - 1, cur) / PER), list = [];
+  for (let d = 0; d <= 8; d++) {
+    const a = c + d * dir, b = c - d * dir;
+    if (a >= 0 && a < S) list.push(a);
+    if (d > 0 && d <= 4 && b >= 0 && b < S) list.push(b);
+  }
+  for (const i of list) {
+    if (busy.size >= 2) break;
+    if (!blobs[i] || bmps.has(i) || busy.has(i)) continue;
+    busy.add(i);
+    createImageBitmap(blobs[i]).then(bm => bmps.set(i, bm)).catch(() => {}).finally(() => { busy.delete(i); pump(); });
+  }
+  for (const [i, bm] of bmps) if (i < c - 6 || i > c + 10) { bm.close(); bmps.delete(i); }
+}
+function frameAt(f) {
+  for (let d = 0; d < 60; d++) for (const g of [f - d, f + d]) {
+    if (g < 0 || g >= N) continue;
+    const bm = bmps.get(Math.floor(g / PER));
+    if (bm) return { bm, col: g % PER, g };
+  }
+  return null;
+}
+
+let W = 0, H = 0, lastKey = '';
+function size() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  lastKey = '';
+}
+function paint(c2, w, h, fr, alpha) {
+  const fw = fr.bm.width / PER, fh = fr.bm.height;
+  const sc = Math.max(w / fw, h / fh), dw = fw * sc, dh = fh * sc;
+  c2.globalAlpha = alpha;
+  c2.drawImage(fr.bm, fr.col * fw, 0, fw, fh, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  c2.globalAlpha = 1;
+}
+function draw(c) {
+  const f0 = Math.floor(c), q = Math.round((c - f0) * 4) / 4;
+  const a = frameAt(f0);
+  if (!a) return;
+  const b = q > 0 ? frameAt(Math.min(N - 1, f0 + 1)) : null;
+  const key = a.g + ':' + (b ? b.g : '') + ':' + q;
+  if (key === lastKey) return;
+  paint(ctx, W, H, a, 1);
+  if (b && b.g !== a.g) paint(ctx, W, H, b, q);
+  paint(bctx, 18, 32, a, 1);
+  lastKey = key;
+}
+
+function progress() {
+  const r = fly.getBoundingClientRect();
+  return clamp(-r.top / (r.height - innerHeight));
+}
+
+let prev = -1, lastSheet = -1, lastOn = -1, fx = false;
+function loop() {
+  const p = progress(), target = p / HOLD * (N - 1);
+  cur += (target - cur) * 0.2;
+  if (Math.abs(target - cur) < 0.05) cur = target;
+  if (Math.abs(target - cur) > 0.3) dir = target > cur ? 1 : -1;
+  const cf = Math.min(N - 1, cur);
+  const sh = Math.floor(cf / PER);
+  if (sh !== lastSheet) { lastSheet = sh; pump(); }
+  draw(cf);
+
+  if (Math.abs(cur - prev) > 0.01) {
+    prev = cur;
+    bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    hint.style.opacity = cur < 12 ? 1 : 0;
+    const fl = Math.max(...[94, 188, 281, 375].map(j => Math.exp(-(((cur - j) / 5) ** 2)))) * 0.28;
+    if (fl > 0.01) { flash.style.opacity = fl.toFixed(3); fx = true; } else if (fx) { flash.style.opacity = 0; fx = false; }
+    let on = 0;
+    STOPS.forEach(([, f], i) => { if (cur >= f - 45) on = i; });
+    if (on !== lastOn) { stopBtns.forEach((b, i) => b.classList.toggle('on', i === on)); lastOn = on; }
+    for (const c of cards) {
+      const span = 14;
+      const a = Math.min(clamp((cur - c.a) / span), clamp((c.b - cur) / span));
+      const k = Math.round(a * 100);
+      if (k === c.last) continue;
+      c.last = k;
+      c.el.style.visibility = a > 0.001 ? 'visible' : 'hidden';
+      c.el.style.opacity = a;
+      c.el.style.transform = `translate3d(0,${((1 - a) * 26).toFixed(1)}px,0)`;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+function start() {
+  started = true;
+  size();
+  cur = progress() / HOLD * (N - 1);
+  pump();
+  const wait = () => {
+    if (frameAt(Math.round(Math.min(N - 1, cur)))) { loader.classList.add('done'); requestAnimationFrame(loop); }
+    else setTimeout(wait, 40);
+  };
+  wait();
+}
+const ro = new ResizeObserver(() => { if (started) size(); });
+ro.observe(cv);
+
+/* menu */
+const MENU = {
+  'Гриль': [
+    ['Каре ягнёнка', 'Маринад из курта и степных трав', '450 г', 6900, 'p/f472.webp'],
+    ['Рибай на углях', 'Мраморная говядина, соус из печёного перца', '350 г', 9500, 'p/f380.webp'],
+    ['Шашлык из баранины', 'Корейка на саксауле, лук, зелень', '300 г', 4800, 'p/f300.webp'],
+    ['Люля-кебаб', 'Говядина и курдюк, лаваш, томаты', '250 г', 3200],
+    ['Цыплёнок на огне', 'Целый, с аджикой и лепёшкой', '700 г', 5400],
+  ],
+  'Казахская кухня': [
+    ['Бешбармак', 'Конина и баранина, тесто ручной раскатки, сорпа', '600 г', 5900],
+    ['Куырдак', 'Печень, сердце, лук, картофель на чугуне', '350 г', 3900],
+    ['Казы-карта', 'Домашняя нарезка для стола', '250 г', 6200],
+    ['Баурсаки', 'Тёплые, с мёдом и каймаком', '6 шт', 900],
+  ],
+  'Закуски': [
+    ['Овощи с огня', 'Перец, баклажан, томаты, кинза', '300 г', 2400],
+    ['Салат «Степь»', 'Говядина с огня, редис, зелень, кунжут', '250 г', 3300],
+    ['Лепёшка из тандыра', 'С маслом и травами', '1 шт', 600],
+  ],
+  'Напитки': [
+    ['Чай с чабрецом', 'Чайник на компанию', '1 л', 1400],
+    ['Морс из облепихи', 'Домашний', '1 л', 2200],
+    ['Шубат', 'Верблюжье молоко', '0,5 л', 1600],
+  ],
+};
+const tabs = document.getElementById('tabs'), list = document.getElementById('menuList');
+const names = Object.keys(MENU);
+const money = n => n.toLocaleString('ru-RU') + ' ₸';
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+function showTab(t) {
+  [...tabs.children].forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  list.innerHTML = MENU[t].map(([n, d, w, pr, img]) => `<article class="dish${img ? '' : ' noimg'}">${img ? `<img src="${img}" alt="${esc(n)}" loading="lazy">` : ''}<div><h3>${esc(n)}</h3><p>${esc(d)}</p><div class="pr"><span>${esc(w)}</span><b>${money(pr)}</b></div></div></article>`).join('');
+}
+tabs.innerHTML = names.map(t => `<button type="button" role="tab" data-t="${t}">${t}</button>`).join('');
+[...tabs.children].forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+showTab(names[0]);
+
+/* booking -> WhatsApp */
+const fTime = document.getElementById('fTime'), fGuests = document.getElementById('fGuests'), fDate = document.getElementById('fDate');
+const times = []; for (let h = 12; h <= 22; h++) for (const m of ['00', '30']) times.push(`${h}:${m}`);
+fTime.innerHTML = times.map(t => `<option${t === '19:00' ? ' selected' : ''}>${t}</option>`).join('');
+fGuests.innerHTML = Array.from({ length: 12 }, (_, i) => `<option${i === 1 ? ' selected' : ''}>${i + 1}</option>`).join('') + '<option>Больше 12</option>';
+const today = new Date(); const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+fDate.min = iso(today); fDate.value = iso(today);
+const WA = '77000000000';
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const err = document.getElementById('err');
+  if (!name || phone.replace(/\D/g, '').length < 10) { err.textContent = 'Укажите имя и телефон, чтобы администратор мог подтвердить бронь.'; return; }
+  err.textContent = '';
+  const msg = `Здравствуйте! Хочу забронировать стол в OSHAQ.\nИмя: ${name}\nТелефон: ${phone}\nДата: ${fDate.value}\nВремя: ${fTime.value}\nГостей: ${fGuests.value}\nЗона: ${document.getElementById('fZone').value}` + (document.getElementById('fNote').value.trim() ? `\nКомментарий: ${document.getElementById('fNote').value.trim()}` : '');
+  const a = document.createElement('a');
+  a.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  err.textContent = 'Открываем WhatsApp… В демо номер ненастоящий.';
+});
+}
+</script>
+</body>
+</html>
