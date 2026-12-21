@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -11,9 +13,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	loadEnv()
+
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		log.Fatal("DATABASE_URL не задан")
@@ -43,6 +48,22 @@ func main() {
 	log.Printf("🚀 сервер запущен: http://localhost%s", addr)
 	if err := http.ListenAndServe(addr, r); err != nil {
 		log.Fatalf("сервер остановился с ошибкой: %v", err)
+	}
+}
+
+// loadEnv читает переменные из .env, если файл есть.
+// Ищет в текущей папке, потом на уровень выше (корень проекта).
+// Если файла нет (например, на сервере), просто идёт дальше.
+func loadEnv() {
+	for _, path := range []string{".env", "../.env"} {
+		err := godotenv.Load(path)
+		if err == nil {
+			log.Printf("переменные загружены из %s", path)
+			return
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Fatalf("не удалось прочитать %s: %v", path, err)
+		}
 	}
 }
 
